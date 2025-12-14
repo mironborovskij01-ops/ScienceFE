@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Science For Everyone</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      text-align: center;
+      color: #bb86fc;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #aaa;
+      margin-bottom: 25px;
+      font-size: 0.95rem;
+    }
+
+    .buttons-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    button {
+      background-color: #1e1e1e;
+      color: #ffffff;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      display: flex;
+      align-items: center;
+    }
+
+    button:hover {
+      background-color: #2d2d2d;
+      transform: translateY(-1px);
+      border-color: #444;
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.ai {
+      background-color: #1a3c40;
+      border-color: #2d5d63;
+    }
+
+    button.moderator {
+      background-color: #3d1a40;
+      border-color: #5d2d63;
+    }
+
+    .icon {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+
+    .content {
+      background-color: #1e1e1e;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 20px;
+      min-height: 120px;
+      overflow-y: auto;
+      border: 1px solid #333;
+    }
+
+    .content p {
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .highlight {
+      color: #bb86fc;
+      font-weight: 500;
+    }
+
+    .link {
+      color: #bb86fc;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .link:hover {
+      text-decoration: underline;
+    }
+
+    .last-viewed {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 15px;
+      text-align: right;
+    }
+
+    .selected {
+      border-color: #bb86fc !important;
+      background-color: #2a1b3d !important;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+      
+      button {
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Science For Everyone</h1>
+    <p class="subtitle">Select a question to learn about space and the universe</p>
+
+    <div class="buttons-container">
+      <button onclick="showContent('exoplanet')">
+        <span class="icon">🌍</span> What is an exoplanet?
+      </button>
+      <button onclick="showContent('space')">
+        <span class="icon">✨</span> What is space?
+      </button>
+      <button onclick="showContent('extralife')">
+        <span class="icon">👽</span> What is extraterrestrial life?
+      </button>
+      <button onclick="showContent('bigbang')">
+        <span class="icon">💥</span> What is the Big Bang?
+      </button>
+      <button class="ai" onclick="openAIChat()">
+        <span class="icon">🤖</span> Talk to AI
+      </button>
+      <button class="moderator" onclick="openModeratorChat()">
+        <span class="icon">👨‍🚀</span> Chat with Moderator
+      </button>
+    </div>
+
+    <div id="content" class="content">
+      <p>Select a question above to learn more about space science.</p>
+    </div>
+    
+    <div id="lastViewed" class="last-viewed"></div>
+  </div>
+
+  <script>
+    const contentTexts = {
+      exoplanet: `An <span class="highlight">exoplanet</span> is any planet outside our solar system. This means it orbits a star other than the Sun. Scientists have discovered thousands of exoplanets using telescopes like Kepler and TESS, searching for potentially habitable worlds.`,
+      
+      space: `<span class="highlight">Space</span> is the infinite expanse surrounding our planet and extending to the farthest reaches of the universe. It is a near-perfect vacuum containing stars, galaxies, nebulae, black holes, and mysterious dark matter and dark energy. Space is not completely empty - it contains a few hydrogen atoms per cubic meter.`,
+      
+      extralife: `<span class="highlight">Extraterrestrial life</span> (alien life) is hypothetical life that originated and exists outside of Earth. It is the subject of study in astrobiology and xenobiology. This could range from simple bacteria-like organisms to intelligent civilizations. The search continues through missions to Mars, Europa, and analysis of exoplanet atmospheres.`,
+      
+      bigbang: `The <span class="highlight">Big Bang Theory</span> describes the origin of the universe approximately 13.8 billion years ago from an extremely hot, dense state. Before the Big Bang, time and space as we know them didn't exist. The universe has been expanding and cooling ever since, with cosmic microwave background radiation providing evidence for this theory.`
+    };
+
+    const contentTitles = {
+      exoplanet: "Exoplanets",
+      space: "The Nature of Space",
+      extralife: "Extraterrestrial Life",
+      bigbang: "The Big Bang Theory"
+    };
+
+    let lastSelectedButton = null;
+
+    function showContent(type) {
+      const contentDiv = document.getElementById('content');
+      const lastViewedDiv = document.getElementById('lastViewed');
+      
+      if (contentTexts[type]) {
+        contentDiv.innerHTML = `
+          <h3 style="color: #bb86fc; margin-bottom: 15px;">${contentTitles[type]}</h3>
+          <p>${contentTexts[type]}</p>
+        `;
+        
+        localStorage.setItem('lastContent', type);
+        localStorage.setItem('lastContentTime', new Date().toLocaleString());
+        
+        lastViewedDiv.textContent = `Last viewed: ${contentTitles[type]} at ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+        
+        if (lastSelectedButton) {
+          lastSelectedButton.classList.remove('selected');
+        }
+        
+        const buttons = document.querySelectorAll('.buttons-container button');
+        buttons.forEach(button => {
+          if (button.textContent.includes(contentTitles[type].split(':')[0])) {
+            button.classList.add('selected');
+            lastSelectedButton = button;
+          }
+        });
+      }
+    }
+
+    function openAIChat() {
+      const aiPrompts = [
+        "Explain quantum physics simply",
+        "What are black holes?",
+        "How do stars form?",
+        "What is dark matter?"
+      ];
+      
+      const randomPrompt = aiPrompts[Math.floor(Math.random() * aiPrompts.length)];
+      alert(`AI Chat Feature\n\nSuggested prompt: "${randomPrompt}"\n\n(Integrate with your AI service here)`);
+      
+      // Пример интеграции с внешним сервисом:
+      // window.open(`https://your-ai-service.com/chat?prompt=${encodeURIComponent(randomPrompt)}`, '_blank');
+    }
+
+    function openModeratorChat() {
+      if (confirm("Open chat with Space Science Moderator?\nYou'll be redirected to Telegram.")) {
+        window.open('https://t.me/hd_kanon', '_blank');
+      }
+    }
+
+    window.onload = function() {
+      const lastContent = localStorage.getItem('lastContent');
+      const lastContentTime = localStorage.getItem('lastContentTime');
+      const lastViewedDiv = document.getElementById('lastViewed');
+      
+      if (lastContent && contentTexts[lastContent]) {
+        showContent(lastContent);
+        if (lastContentTime) {
+          lastViewedDiv.textContent = `Last viewed: ${contentTitles[lastContent]} on ${lastContentTime}`;
+        }
+      }
+      
+      document.addEventListener('keydown', function(e) {
+        if (e.key === '1') showContent('exoplanet');
+        if (e.key === '2') showContent('space');
+        if (e.key === '3') showContent('extralife');
+        if (e.key === '4') showContent('bigbang');
+        if (e.key === 'a' || e.key === 'A') openAIChat();
+        if (e.key === 'm' || e.key === 'M') openModeratorChat();
+      });
+    };
+  </script>
+</body>
+</html>
